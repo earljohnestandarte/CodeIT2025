@@ -1,4 +1,3 @@
-
 // Create the Matrix Rain Effect
 const canvas = document.createElement("canvas");
 canvas.id = "matrix-canvas";
@@ -130,7 +129,8 @@ $(document).ready(function(){
     var currentIndex = 0;
     var rollbackTimers = []; // To store individual rollback timers for each problem
 
-    // Destroy the rollback timer when switching pages
+
+// Destroy the rollback timer when switching pages
     function destroyRollbackTimer() {
         if (rollbackTimers[currentIndex]) {
             clearTimeout(rollbackTimers[currentIndex]); // Destroy the previous timer
@@ -138,9 +138,9 @@ $(document).ready(function(){
         }
     }
 
+
     // Update the displayed code snippet and generate pagination
     function updateCode() {
-        // First, clear the existing rollback timer for the current page
         destroyRollbackTimer();
 
         $("#code-animation-container").stop(true, true).empty();
@@ -209,8 +209,6 @@ $(document).ready(function(){
 
 
 
-    // Roll up each line sequentially
-    // Roll up each line sequentially
     function rollUpLines(lineElements) {
         var totalLines = lineElements.length;
         var rolledUpCount = 0; // Track how many lines have been rolled up
@@ -237,21 +235,54 @@ $(document).ready(function(){
         });
     }
 
+// Function to stop the animation, show the full code, and move to the next page or back to the first page if it's the last problem
+    function stopAnimationAndGoToNextPage() {
+        destroyRollbackTimer();
+        $("#code-animation-container").stop(true, true).empty();   // Stop the animation and clear the container
+        showCodeFinal(codeSnippets[currentIndex].code);   // Display the full code immediately without animation
+        codeSnippets[currentIndex].submitted = true;  // Mark the problem as submitted
 
-    // Immediately display the final state of the code without animation
+        // Hide the answer box and disable further inputs for the current page
+        $("#answer-box").hide();
+
+        // Update pagination buttons
+        generatePagination();
+
+        // Go to the next page (problem)
+        if (currentIndex < codeSnippets.length - 1) {
+            currentIndex++; // Move to the next problem
+        } else {
+            currentIndex = 0; // If it's the last problem, go back to the first problem
+        }
+
+        // Update the code and submit area for the new problem
+        updateCode(); // Update the code display for the next page
+
+        // Show the answer box again for the next problem
+        $("#answer-box").show(); // Show the answer box after moving to the next problem
+    }
+
+// Function to be triggered when the submit button is clicked
+    $("#submit-answer").click(function() {
+        // Call the function to stop animation and move to the next page
+        stopAnimationAndGoToNextPage();
+    });
+
+// Immediately display the final state of the code without animation
     function showCodeFinal(codeString) {
         var codeLines = codeString.split('\n');
         var container = $("#code-animation-container");
         container.empty();
+
         $.each(codeLines, function(index, line) {
             var $lineElem = $("<div class='word'>" + line + "</div>");
-            var finalTop = 50 + (index * 1);
+            var finalTop = 50 + (index * 1); // Adjust line spacing
             $lineElem.css({ top: finalTop, opacity: 1 });
             container.append($lineElem);
         });
     }
 
-    // Generate pagination buttons
+// Generate pagination buttons
     function generatePagination() {
         $("#pagination").empty();
 
@@ -275,14 +306,32 @@ $(document).ready(function(){
         }
     }
 
-    // Handle answer submission
-    $("#submit-answer").click(function(){
-        var answer = $("#user-answer").val();
-        codeSnippets[currentIndex].userAnswer = answer;
-        codeSnippets[currentIndex].submitted = true;
-        $("#answer-box").hide();
+// Update the displayed code snippet and generate pagination
+    function updateCode() {
+        destroyRollbackTimer();
+
+        $("#code-animation-container").stop(true, true).empty();
+        $("#code-title").text(codeSnippets[currentIndex].title);
+        $("#page-indicator").text("Page " + (currentIndex + 1) + " of " + codeSnippets.length);
+
+        // If the problem has been submitted, show its final state
+        if (codeSnippets[currentIndex].submitted) {
+            showCodeFinal(codeSnippets[currentIndex].code);
+        } else {
+            animateCode(codeSnippets[currentIndex].code);
+        }
+
+        if (codeSnippets[currentIndex].submitted) {
+            $("#answer-box").hide();
+        } else {
+            $("#user-answer").val("");
+            $("#answer-box").show(); // Show the answer box again for the next problem
+        }
+
+        $("#prev").attr("disabled", currentIndex === 0);
+        $("#next").attr("disabled", currentIndex === codeSnippets.length - 1);
         generatePagination();
-    });
+    }
 
     // Initialize with the first code snippet
     updateCode();
