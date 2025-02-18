@@ -1,3 +1,4 @@
+
 // Create the Matrix Rain Effect
 const canvas = document.createElement("canvas");
 canvas.id = "matrix-canvas";
@@ -44,7 +45,6 @@ window.addEventListener("resize", () => {
 
 
 $(document).ready(function(){
-    // Array of 10 Java code snippets.
     var codeSnippets = [
         {
             title: "Java Code 1: Prime Number Checker",
@@ -127,36 +127,19 @@ $(document).ready(function(){
     ];
 
     var currentIndex = 0;
-    var rollbackTimers = []; // To store individual rollback timers for each problem
+    var isAnimating = true; // Control variable for animation loop
 
-
-// Destroy the rollback timer when switching pages
-    function destroyRollbackTimer() {
-        if (rollbackTimers[currentIndex]) {
-            clearTimeout(rollbackTimers[currentIndex]); // Destroy the previous timer
-            rollbackTimers[currentIndex] = null; // Reset the timer entry for the current problem
-        }
-    }
-
-
-    // Update the displayed code snippet and generate pagination
     function updateCode() {
-        destroyRollbackTimer();
-
-        $("#code-animation-container").stop(true, true).empty();
+        $("#code-animation-container").empty();
         $("#code-title").text(codeSnippets[currentIndex].title);
         $("#page-indicator").text("Page " + (currentIndex + 1) + " of " + codeSnippets.length);
 
-        // If the problem has been submitted, show its final state
         if (codeSnippets[currentIndex].submitted) {
             showCodeFinal(codeSnippets[currentIndex].code);
-        } else {
-            animateCode(codeSnippets[currentIndex].code);
-        }
-
-        if (codeSnippets[currentIndex].submitted) {
             $("#answer-box").hide();
         } else {
+            isAnimating = true; // Ensure animation continues unless stopped
+            animateCode(codeSnippets[currentIndex].code);
             $("#user-answer").val("");
             $("#answer-box").show();
         }
@@ -166,173 +149,151 @@ $(document).ready(function(){
         generatePagination();
     }
 
-    // Animate the given code by splitting it into lines
     function animateCode(codeString) {
-        var codeLines = codeString.split('\n');
+        if (!isAnimating) return; // Stop animation if submission happened
+
         var container = $("#code-animation-container");
-        container.empty();
+        container.empty(); // Clear previous content
 
-        var spacing = 1; // Adjust vertical spacing
-        var topOffset = 50; // Adjust top offset
-        var delayBetween = 600; // Delay before showing next line
-        var rollUpDelay = 2000; // Delay before rolling up lines
-        var exitDelayBetween = 10000; // Delay between rolling up each line
+        var $codeBlock = $("<pre></pre>").addClass("typewriter");
+        container.append($codeBlock);
 
-        var lineElements = [];
+        var i = 0;
+        var typingSpeed = Math.max(5, 100 - codeString.length * 0.8); // Adjust typing speed dynamically
+        var deletingSpeed = Math.max(5, 200 - codeString.length * 0.25); // Adjust deletion speed dynamically
 
-        let expectedIndex = currentIndex; // Capture the current problem index
+        // Function to convert special characters to HTML entities
+        function escapeHtml(char) {
+            const map = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&apos;",
+                "/": "&#47;",
+                " ": "&nbsp;",
+                "\n": "<br>", // Preserve newlines as <br> tags
+                // Add more characters as needed in the future
+            };
+            return map[char] || char; // Return mapped entity or the char itself if not mapped
+        }
 
-        // Step 1: Show each line sequentially
-        $.each(codeLines, function(index, line) {
-            var $lineElem = $("<div class='word'>" + line + "</div>");
-            $lineElem.css({ top: -50, opacity: 0 }); // Start off-screen
-            container.append($lineElem);
-            lineElements.push($lineElem);
+        function typeWriter() {
+            if (!isAnimating) return; // Stop animation if submission happened
 
-            setTimeout(function(){
-                if (expectedIndex === currentIndex) { // Prevent animation if the user switched problems
-                    $lineElem.animate({
-                        top: topOffset + (index * spacing),
-                        opacity: 1
-                    }, 500);
-                }
-            }, delayBetween * index);
-        });
+            if (i < codeString.length) {
+                let char = codeString.charAt(i);
+                char = escapeHtml(char); // Convert special characters to their HTML entity equivalents
 
-        // Step 2: Wait and then roll up each line, but only if the user is still on the same problem
-        setTimeout(function(){
-            if (expectedIndex === currentIndex) {
-                rollUpLines(lineElements);
+                $codeBlock.append(char); // Append character to block
+                i++;
+
+                setTimeout(typeWriter, typingSpeed);
+            } else {
+                // Wait before starting deletion
+                setTimeout(typeWriterDelete, 2000);
             }
-        }, delayBetween * codeLines.length + rollUpDelay);
+        }
+
+        function typeWriterDelete() {
+            if (!isAnimating) return; // Stop animation if submission happened
+
+            let text = $codeBlock.html(); // Get current content
+
+            // Function to reverse the escaping
+            function unescapeHtml(text) {
+                const map = {
+                    "&amp;": "&",
+                    "&lt;": "<",
+                    "&gt;": ">",
+                    "&quot;": '"',
+                    "&apos;": "'",
+                    "&#47;": "/",
+                    "&nbsp;": " ",
+                    "<br>": "\n", // Convert <br> back to newline
+                };
+                return text.replace(/&amp;|&lt;|&gt;|&quot;|&apos;|&#47;|&nbsp;|<br>/g, (match) => map[match]);
+            }
+
+            // Reverse the escaping for proper deletion
+            text = unescapeHtml(text);
+
+            if (text.length > 0) {
+                text = text.slice(0, -1); // Remove last character normally
+                $codeBlock.html(text); // Update content
+                let deleteInterval = deletingSpeed / Math.log(codeString.length + 1); // Ensure smooth deletion speed
+
+                setTimeout(typeWriterDelete, deleteInterval);
+            } else {
+                // Restart animation
+                setTimeout(() => animateCode(codeString), 1000);
+            }
+        }
+
+        typeWriter();
     }
+
+
 
 
 
     function rollUpLines(lineElements) {
-        var totalLines = lineElements.length;
-        var rolledUpCount = 0; // Track how many lines have been rolled up
-        var currentProblemIndex = currentIndex; // Capture the current problem index at the start
+        if (!isAnimating) return; // Stop animation if submission happened
 
         $.each(lineElements, function(index, element) {
             setTimeout(function() {
-                $(element).animate({
-                    top: "-=50",
-                    opacity: 0
-                }, 500, function() {
-                    $(element).remove(); // Remove after animation
+                if (!isAnimating) return;
 
-                    rolledUpCount++; // Track rolled up lines
-
-                    // When all lines are rolled up, restart the animation if still on the same problem
-                    if (rolledUpCount === totalLines && currentIndex === currentProblemIndex) {
+                $(element).animate({ top: "-=50", opacity: 0 }, 500, function() {
+                    $(element).remove();
+                    if (index === lineElements.length - 1 && isAnimating) {
                         setTimeout(function() {
                             animateCode(codeSnippets[currentIndex].code);
-                        }, 1500); // Delay before restarting animation
+                        }, 1500);
                     }
                 });
-            }, index * 500); // Stagger each line's roll-up
+            }, index * 500);
         });
     }
 
-// Function to stop the animation, show the full code, and move to the next page or back to the first page if it's the last problem
-    function stopAnimationAndGoToNextPage() {
-        destroyRollbackTimer();
-        $("#code-animation-container").stop(true, true).empty();   // Stop the animation and clear the container
-        showCodeFinal(codeSnippets[currentIndex].code);   // Display the full code immediately without animation
-        codeSnippets[currentIndex].submitted = true;  // Mark the problem as submitted
-
-        // Hide the answer box and disable further inputs for the current page
-        $("#answer-box").hide();
-
-        // Update pagination buttons
-        generatePagination();
-
-        // Go to the next page (problem)
-        if (currentIndex < codeSnippets.length - 1) {
-            currentIndex++; // Move to the next problem
-        } else {
-            currentIndex = 0; // If it's the last problem, go back to the first problem
-        }
-
-        // Update the code and submit area for the new problem
-        updateCode(); // Update the code display for the next page
-
-        // Show the answer box again for the next problem
-        $("#answer-box").show(); // Show the answer box after moving to the next problem
-    }
-
-// Function to be triggered when the submit button is clicked
-    $("#submit-answer").click(function() {
-        // Call the function to stop animation and move to the next page
-        stopAnimationAndGoToNextPage();
-    });
-
-// Immediately display the final state of the code without animation
     function showCodeFinal(codeString) {
+        isAnimating = false; // Stop animation loop
         var codeLines = codeString.split('\n');
         var container = $("#code-animation-container");
         container.empty();
 
         $.each(codeLines, function(index, line) {
             var $lineElem = $("<div class='word'>" + line + "</div>");
-            var finalTop = 50 + (index * 1); // Adjust line spacing
-            $lineElem.css({ top: finalTop, opacity: 1 });
+            $lineElem.css({ opacity: 1 });
             container.append($lineElem);
         });
     }
 
-// Generate pagination buttons
+    $("#submit-answer").click(function(){
+        codeSnippets[currentIndex].submitted = true;
+        isAnimating = false; // Stop animation when submitted
+        showCodeFinal(codeSnippets[currentIndex].code);
+        $("#answer-box").hide();
+        generatePagination();
+    });
+
     function generatePagination() {
         $("#pagination").empty();
-
         for (var i = 0; i < codeSnippets.length; i++) {
             var pageButton = $("<button>" + (i + 1) + "</button>");
-
             if (i === currentIndex) {
-                pageButton.addClass("active"); // Add active class to the current page
-                pageButton.attr("disabled", true); // Disable the current page button
+                pageButton.addClass("active").attr("disabled", true);
             }
-
-            (function(index) {
-                pageButton.click(function () {
+            pageButton.click((function(index) {
+                return function() {
                     currentIndex = index;
+                    isAnimating = !codeSnippets[currentIndex].submitted; // Restart animation if not submitted
                     updateCode();
-                    generatePagination(); // Regenerate buttons to update active state
-                });
-            })(i);
-
+                };
+            })(i));
             $("#pagination").append(pageButton);
         }
     }
 
-// Update the displayed code snippet and generate pagination
-    function updateCode() {
-        destroyRollbackTimer();
-
-        $("#code-animation-container").stop(true, true).empty();
-        $("#code-title").text(codeSnippets[currentIndex].title);
-        $("#page-indicator").text("Page " + (currentIndex + 1) + " of " + codeSnippets.length);
-
-        // If the problem has been submitted, show its final state
-        if (codeSnippets[currentIndex].submitted) {
-            showCodeFinal(codeSnippets[currentIndex].code);
-        } else {
-            animateCode(codeSnippets[currentIndex].code);
-        }
-
-        if (codeSnippets[currentIndex].submitted) {
-            $("#answer-box").hide();
-        } else {
-            $("#user-answer").val("");
-            $("#answer-box").show(); // Show the answer box again for the next problem
-        }
-
-        $("#prev").attr("disabled", currentIndex === 0);
-        $("#next").attr("disabled", currentIndex === codeSnippets.length - 1);
-        generatePagination();
-    }
-
-    // Initialize with the first code snippet
     updateCode();
 });
