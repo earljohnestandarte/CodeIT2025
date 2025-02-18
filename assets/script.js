@@ -180,50 +180,63 @@ $(document).ready(function(){
 
         var lineElements = [];
 
+        let expectedIndex = currentIndex; // Capture the current problem index
+
         // Step 1: Show each line sequentially
         $.each(codeLines, function(index, line) {
             var $lineElem = $("<div class='word'>" + line + "</div>");
             $lineElem.css({ top: -50, opacity: 0 }); // Start off-screen
             container.append($lineElem);
-            lineElements.push($lineElem); // Store for later roll-up
+            lineElements.push($lineElem);
 
             setTimeout(function(){
-                $lineElem.animate({
-                    top: topOffset + (index * spacing),
-                    opacity: 1
-                }, 500);
+                if (expectedIndex === currentIndex) { // Prevent animation if the user switched problems
+                    $lineElem.animate({
+                        top: topOffset + (index * spacing),
+                        opacity: 1
+                    }, 500);
+                }
             }, delayBetween * index);
         });
 
-        // Step 2: Wait and then roll up each line in FIFO order
+        // Step 2: Wait and then roll up each line, but only if the user is still on the same problem
         setTimeout(function(){
-            rollUpLines(lineElements);
+            if (expectedIndex === currentIndex) {
+                rollUpLines(lineElements);
+            }
         }, delayBetween * codeLines.length + rollUpDelay);
-
-        // Step 3: Start rollback timer only after animation has finished
-        var rollbackTime = (codeLines.length * delayBetween) + rollUpDelay + 20000; // Calculate total time before rollback
-        rollbackTimers[currentIndex] = setTimeout(function() {
-            rollUpLines(lineElements);
-        }, rollbackTime);
     }
 
+
+
+    // Roll up each line sequentially
     // Roll up each line sequentially
     function rollUpLines(lineElements) {
+        var totalLines = lineElements.length;
+        var rolledUpCount = 0; // Track how many lines have been rolled up
+        var currentProblemIndex = currentIndex; // Capture the current problem index at the start
+
         $.each(lineElements, function(index, element) {
             setTimeout(function() {
                 $(element).animate({
                     top: "-=50",
                     opacity: 0
-                }, 500, function(){
+                }, 500, function() {
                     $(element).remove(); // Remove after animation
-                    if (index === lineElements.length - 1) {
-                        // If this is the last line, restart animation after the set delay
-                        setTimeout(() => animateCode(codeSnippets[currentIndex].code), 20000);
+
+                    rolledUpCount++; // Track rolled up lines
+
+                    // When all lines are rolled up, restart the animation if still on the same problem
+                    if (rolledUpCount === totalLines && currentIndex === currentProblemIndex) {
+                        setTimeout(function() {
+                            animateCode(codeSnippets[currentIndex].code);
+                        }, 1500); // Delay before restarting animation
                     }
                 });
-            }, index * 500);
+            }, index * 500); // Stagger each line's roll-up
         });
     }
+
 
     // Immediately display the final state of the code without animation
     function showCodeFinal(codeString) {
