@@ -40,10 +40,6 @@ window.addEventListener("resize", () => {
     canvas.height = window.innerHeight;
 });
 
-
-
-
-
 $(document).ready(function(){
     var codeSnippets = [
         {
@@ -134,11 +130,12 @@ $(document).ready(function(){
         $("#code-title").text(codeSnippets[currentIndex].title);
         $("#page-indicator").text("Page " + (currentIndex + 1) + " of " + codeSnippets.length);
 
+        isAnimating = !codeSnippets[currentIndex].submitted; // Only animate if not submitted
+
         if (codeSnippets[currentIndex].submitted) {
             showCodeFinal(codeSnippets[currentIndex].code);
             $("#answer-box").hide();
         } else {
-            isAnimating = true; // Ensure animation continues unless stopped
             animateCode(codeSnippets[currentIndex].code);
             $("#user-answer").val("");
             $("#answer-box").show();
@@ -150,82 +147,38 @@ $(document).ready(function(){
     }
 
     function animateCode(codeString) {
-        if (!isAnimating) return; // Stop animation if submission happened
+        isAnimating = true; // Ensure animation starts
+        $("#code-animation-container").empty(); // Clear previous content
 
         var container = $("#code-animation-container");
-        container.empty(); // Clear previous content
-
         var $codeBlock = $("<pre></pre>").addClass("typewriter");
         container.append($codeBlock);
 
         var i = 0;
-        var typingSpeed = Math.max(5, 100 - codeString.length * 0.8); // Adjust typing speed dynamically
-        var deletingSpeed = Math.max(5, 200 - codeString.length * 0.25); // Adjust deletion speed dynamically
-
-        // Function to convert special characters to HTML entities
-        function escapeHtml(char) {
-            const map = {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&apos;",
-                "/": "&#47;",
-                " ": "&nbsp;",
-                "\n": "<br>", // Preserve newlines as <br> tags
-                // Add more characters as needed in the future
-            };
-            return map[char] || char; // Return mapped entity or the char itself if not mapped
-        }
+        var typingSpeed = Math.max(5, 100 - codeString.length * 0.8);
 
         function typeWriter() {
-            if (!isAnimating) return; // Stop animation if submission happened
+            if (!isAnimating || currentIndex !== codeSnippets.findIndex(snippet => snippet.code === codeString)) return;
 
             if (i < codeString.length) {
                 let char = codeString.charAt(i);
-                char = escapeHtml(char); // Convert special characters to their HTML entity equivalents
-
-                $codeBlock.append(char); // Append character to block
+                $codeBlock.append(char);
                 i++;
-
                 setTimeout(typeWriter, typingSpeed);
             } else {
-                // Wait before starting deletion
                 setTimeout(typeWriterDelete, 2000);
             }
         }
 
         function typeWriterDelete() {
-            if (!isAnimating) return; // Stop animation if submission happened
+            if (!isAnimating || currentIndex !== codeSnippets.findIndex(snippet => snippet.code === codeString)) return;
 
-            let text = $codeBlock.html(); // Get current content
-
-            // Function to reverse the escaping
-            function unescapeHtml(text) {
-                const map = {
-                    "&amp;": "&",
-                    "&lt;": "<",
-                    "&gt;": ">",
-                    "&quot;": '"',
-                    "&apos;": "'",
-                    "&#47;": "/",
-                    "&nbsp;": " ",
-                    "<br>": "\n", // Convert <br> back to newline
-                };
-                return text.replace(/&amp;|&lt;|&gt;|&quot;|&apos;|&#47;|&nbsp;|<br>/g, (match) => map[match]);
-            }
-
-            // Reverse the escaping for proper deletion
-            text = unescapeHtml(text);
-
+            let text = $codeBlock.text();
             if (text.length > 0) {
-                text = text.slice(0, -1); // Remove last character normally
-                $codeBlock.html(text); // Update content
-                let deleteInterval = deletingSpeed / Math.log(codeString.length + 1); // Ensure smooth deletion speed
-
-                setTimeout(typeWriterDelete, deleteInterval);
+                text = text.slice(0, -1);
+                $codeBlock.text(text);
+                setTimeout(typeWriterDelete, typingSpeed);
             } else {
-                // Restart animation
                 setTimeout(() => animateCode(codeString), 1000);
             }
         }
@@ -235,26 +188,24 @@ $(document).ready(function(){
 
 
 
+    // function rollUpLines(lineElements) {
+    //     if (!isAnimating) return; // Stop animation if submission happened
 
+    //     $.each(lineElements, function(index, element) {
+    //         setTimeout(function() {
+    //             if (!isAnimating) return;
 
-    function rollUpLines(lineElements) {
-        if (!isAnimating) return; // Stop animation if submission happened
-
-        $.each(lineElements, function(index, element) {
-            setTimeout(function() {
-                if (!isAnimating) return;
-
-                $(element).animate({ top: "-=50", opacity: 0 }, 500, function() {
-                    $(element).remove();
-                    if (index === lineElements.length - 1 && isAnimating) {
-                        setTimeout(function() {
-                            animateCode(codeSnippets[currentIndex].code);
-                        }, 1500);
-                    }
-                });
-            }, index * 500);
-        });
-    }
+    //             $(element).animate({ top: "-=50", opacity: 0 }, 500, function() {
+    //                 $(element).remove();
+    //                 if (index === lineElements.length - 1 && isAnimating) {
+    //                     setTimeout(function() {
+    //                         animateCode(codeSnippets[currentIndex].code);
+    //                     }, 1500);
+    //                 }
+    //             });
+    //         }, index * 500);
+    //     });
+    // }
 
     function showCodeFinal(codeString) {
         isAnimating = false; // Stop animation loop
