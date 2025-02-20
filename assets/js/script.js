@@ -57,26 +57,24 @@ $(document).ready(function () {
             userPassword: "123456"
         }
     ]
-    let storedUserID = sessionStorage.getItem("userID");
-    let storedUserName = sessionStorage.getItem("userName");
-    if (storedUserID&&storedUserName) {
-        let user = users.find(user => user.userID == storedUserID); // Find user by ID
 
-        if (user) {
-            logBtn.css("display", "block");
-            formUI.hide();
-            codeContainer.show();
-            usernameDisplay.text(user.userName); // Display username
-        } else {
-            sessionStorage.removeItem('userID'); // Clear invalid session
-            logBtn.hide();
-            formUI.show();
-            codeContainer.hide();
-        }
+    let storedUserID = sessionStorage.getItem('userID');
+    let storedUsername = " ";
+
+    if (storedUserID) {
+        storedUsername = users[storedUserID-1].userName;
+        formUI.hide();
+        codeContainer.show();
+        usernameDisplay.text(storedUsername);
+        logBtn.show();
+        console.log(storedUsername);
+        console.log(storedUserID);
     } else {
         logBtn.css('display', 'none');
         formUI.show();
         codeContainer.hide();
+        logBtn.hide();
+        console.log(storedUserID);
     }
 
     formUI.on('click', function (event) {
@@ -85,35 +83,39 @@ $(document).ready(function () {
         }
     });
 
+
     $('#log-in').on('click', function (event) {
         event.preventDefault();
         let username = $('#usernameInput').val().trim();
         let password = $('#passwordInput').val();
-
+        
         let userIndex = users.findIndex(user => user.userName === username && user.userPassword === password);
-
+    
         if (userIndex !== -1) {
             sessionStorage.setItem('userID', users[userIndex].userID);
             sessionStorage.setItem('userName', users[userIndex].userName);
             usernameDisplay.text(username);
-            logBtn.css("display", "block");
-            formUI.fadeOut(300, function () {
-                codeContainer.fadeIn(300);
-            });
+            formUI.slideUp(300, function () {
+                codeContainer.slideDown(300);
+            }); 
+            logBtn.show();
         } else {
             $('#incorrect-credentials').html('<p class="error-message">Incorrect username or password.</p>');
         }
     });
 
 
-
     logBtn.on('click', function () {
         sessionStorage.clear();
-        codeContainer.fadeOut(300, function () {
-            formUI.fadeIn(300);
+        codeContainer.slideUp(300, function () {
+            formUI.slideDown(300);
         });
         $('#username').text("");
-        logBtn.css("display", "none");
+        logBtn.hide();
+        storedUserID = null;
+        storedUsername = "";
+    
+        console.log('Logged out');
     });
 
     let codeSnippets = [

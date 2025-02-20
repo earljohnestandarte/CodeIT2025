@@ -277,6 +277,11 @@ body.modal-open {
     width: 230px;
     margin: -156px auto 0 auto;
 }
+#log-btn:hover{
+    transition: all ease-in-out .3s;
+    color: #161616;
+    cursor: pointer;
+}
 #form-container {
     background: #161616;
     padding: 25px;
