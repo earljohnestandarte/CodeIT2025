@@ -83,7 +83,7 @@ $(document).ready(function () {
         codeContainer.fadeOut(300, function () {
             formUI.fadeIn(300);
         });
-        $('username').text("");
+        $('#username').text("");
     });
 
     var codeSnippets = [
@@ -100,6 +100,7 @@ $(document).ready(function () {
               }
           }
           System.out.println(number + (isPrime ? " is prime" : " is not prime"));
+         
       }
   }`,
             submitted: false,
