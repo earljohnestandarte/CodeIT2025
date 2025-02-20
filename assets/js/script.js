@@ -1,4 +1,3 @@
-
 // Create the Matrix Rain Effect
 const canvas = document.createElement("canvas");
 canvas.id = "matrix-canvas";
@@ -40,7 +39,53 @@ window.addEventListener("resize", () => {
     canvas.height = window.innerHeight;
 });
 
-$(document).ready(function(){
+$(document).ready(function () {
+    const formUI = $('#form-ui');
+    const formContainer = $('#form-container');
+    const codeContainer = $('#code-container');
+    const usernameDisplay = $('#username');
+    const logBtn = $('#log-btn');
+    let storedUsername = sessionStorage.getItem('username');
+
+    if (storedUsername) {
+        formUI.hide();
+        codeContainer.show();
+        usernameDisplay.text(storedUsername);
+    } else {
+        formUI.show();
+        codeContainer.hide();
+    }
+
+    formUI.on('click', function (event) {
+        if (!$(event.target).closest('#form-container').length) {
+            event.stopPropagation();
+        }
+    });
+
+    $('#log-in').on('click', function (event) {
+        event.preventDefault();
+        let username = $('#usernameInput').val().trim();
+        let password = $('#passwordInput').val();
+
+        if (password === "User123") {
+            sessionStorage.setItem('username', username);
+            usernameDisplay.text(username);
+            formUI.fadeOut(300, function () {
+                codeContainer.fadeIn(300);
+            });
+        } else {
+            $('#incorrect-credentials').html('<p class="error-message">Incorrect username or password.</p>');
+        }
+    });
+
+    logBtn.on('click', function () {
+        sessionStorage.clear();
+        codeContainer.fadeOut(300, function () {
+            formUI.fadeIn(300);
+        });
+        $('username').text("");
+    });
+
     var codeSnippets = [
         {
             title: "Java Code 1: Prime Number Checker",
@@ -123,14 +168,14 @@ $(document).ready(function(){
     ];
 
     var currentIndex = 0;
-    var isAnimating = true; // Control variable for animation loop
+    var isAnimating = true;
 
     function updateCode() {
         $("#code-animation-container").empty();
         $("#code-title").text(codeSnippets[currentIndex].title);
         $("#page-indicator").text("Page " + (currentIndex + 1) + " of " + codeSnippets.length);
 
-        isAnimating = !codeSnippets[currentIndex].submitted; // Only animate if not submitted
+        isAnimating = !codeSnippets[currentIndex].submitted;
 
         if (codeSnippets[currentIndex].submitted) {
             showCodeFinal(codeSnippets[currentIndex].code);
@@ -147,8 +192,8 @@ $(document).ready(function(){
     }
 
     function animateCode(codeString) {
-        isAnimating = true; // Ensure animation starts
-        $("#code-animation-container").empty(); // Clear previous content
+        isAnimating = true;
+        $("#code-animation-container").empty();
 
         var container = $("#code-animation-container");
         var $codeBlock = $("<pre></pre>").addClass("typewriter");
@@ -186,43 +231,22 @@ $(document).ready(function(){
         typeWriter();
     }
 
-
-
-    // function rollUpLines(lineElements) {
-    //     if (!isAnimating) return; // Stop animation if submission happened
-
-    //     $.each(lineElements, function(index, element) {
-    //         setTimeout(function() {
-    //             if (!isAnimating) return;
-
-    //             $(element).animate({ top: "-=50", opacity: 0 }, 500, function() {
-    //                 $(element).remove();
-    //                 if (index === lineElements.length - 1 && isAnimating) {
-    //                     setTimeout(function() {
-    //                         animateCode(codeSnippets[currentIndex].code);
-    //                     }, 1500);
-    //                 }
-    //             });
-    //         }, index * 500);
-    //     });
-    // }
-
     function showCodeFinal(codeString) {
-        isAnimating = false; // Stop animation loop
+        isAnimating = false;
         var codeLines = codeString.split('\n');
         var container = $("#code-animation-container");
         container.empty();
 
-        $.each(codeLines, function(index, line) {
+        $.each(codeLines, function (index, line) {
             var $lineElem = $("<div class='word'>" + line + "</div>");
             $lineElem.css({ opacity: 1 });
             container.append($lineElem);
         });
     }
 
-    $("#submit-answer").click(function(){
+    $("#submit-answer").click(function () {
         codeSnippets[currentIndex].submitted = true;
-        isAnimating = false; // Stop animation when submitted
+        isAnimating = false;
         showCodeFinal(codeSnippets[currentIndex].code);
         $("#answer-box").hide();
         generatePagination();
@@ -235,10 +259,10 @@ $(document).ready(function(){
             if (i === currentIndex) {
                 pageButton.addClass("active").attr("disabled", true);
             }
-            pageButton.click((function(index) {
-                return function() {
+            pageButton.click((function (index) {
+                return function () {
                     currentIndex = index;
-                    isAnimating = !codeSnippets[currentIndex].submitted; // Restart animation if not submitted
+                    isAnimating = !codeSnippets[currentIndex].submitted;
                     updateCode();
                 };
             })(i));
