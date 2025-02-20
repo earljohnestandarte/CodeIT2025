@@ -45,6 +45,18 @@ $(document).ready(function () {
     const codeContainer = $('#code-container');
     const usernameDisplay = $('#username');
     const logBtn = $('#log-btn');
+    let users = [
+        {
+            userID: 1,
+            userName: "John Doe",
+            userPassword: "123456"
+        },
+        {
+            userID: 2,
+            userName: "Jane Doe",
+            userPassword: "123456"
+        }
+    ]
     let storedUsername = sessionStorage.getItem('username');
 
     if (storedUsername) {
@@ -67,8 +79,10 @@ $(document).ready(function () {
         let username = $('#usernameInput').val().trim();
         let password = $('#passwordInput').val();
 
-        if (password === "User123") {
-            sessionStorage.setItem('username', username);
+        let userIndex = users.findIndex(user => user.userName === username && user.userPassword === password);
+
+        if (userIndex !== -1) {
+            sessionStorage.setItem('userID', users[userIndex].userID);
             usernameDisplay.text(username);
             formUI.fadeOut(300, function () {
                 codeContainer.fadeIn(300);
@@ -78,6 +92,8 @@ $(document).ready(function () {
         }
     });
 
+
+
     logBtn.on('click', function () {
         sessionStorage.clear();
         codeContainer.fadeOut(300, function () {
@@ -86,9 +102,10 @@ $(document).ready(function () {
         $('#username').text("");
     });
 
-    var codeSnippets = [
+    let codeSnippets = [
         {
             title: "Java Code 1: Prime Number Checker",
+            id: 1,
             code: `public class PrimeChecker {
       public static void main(String[] args) {
           int number = 29;
@@ -108,6 +125,7 @@ $(document).ready(function () {
         },
         {
             title: "Java Code 2: Reverse a String",
+            id: 2,
             code: `public class ReverseString {
       public static void main(String[] args) {
           String input = "Hello";
@@ -120,6 +138,7 @@ $(document).ready(function () {
         },
         {
             title: "Java Code 3: Factorial Calculator",
+            id: 3,
             code: `public class Factorial {
       public static void main(String[] args) {
           int number = 5;
@@ -135,6 +154,7 @@ $(document).ready(function () {
         },
         {
             title: "Java Code 4: Palindrome Checker",
+            id: 4,
             code: `public class Palindrome {
       public static void main(String[] args) {
           String str = "radar";
@@ -151,6 +171,7 @@ $(document).ready(function () {
         },
         {
             title: "Java Code 5: Maximum in Array",
+            id: 5,
             code: `public class MaxInArray {
       public static void main(String[] args) {
           int[] numbers = {3, 5, 7, 2, 8};
