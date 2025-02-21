@@ -161,7 +161,7 @@ $(document).ready(function () {
                 title: "Binary Subtraction",
                 code: `     
     10110111 
-   - 01101100 
+   -01101100 
    `,
                 submitted: false,
                 userAnswer: ""
@@ -210,7 +210,7 @@ $(document).ready(function () {
         hard: [
             {
                 title: "Even or Odd in Binary",
-                code: `     Which of the following binary numbers represents an odd decimal number?`,
+                code: `      Which of the following binary numbers represents an odd decimal number?`,
                 submitted: false,
                 userAnswer: ""
             }
@@ -284,46 +284,67 @@ $(document).ready(function () {
         $("#code-animation-container").empty();
 
         var container = $("#code-animation-container");
-        // Create a pre element with a fixed line height for the typewriter effect.
-        var $codeBlock = $("<pre></pre>").addClass("typewriter").css("line-height", "1.5");
-        container.append($codeBlock);
+        container.css({ position: "relative", overflow: "hidden", height: "200px", display: "flex", alignItems: "center", justifyContent: "center" });
 
-        var i = 0;
-        var typingSpeed = Math.max(5, 100 - codeString.length * 0.8);
+        var animationDuration = 2000;
+        var fallingSpeed = Math.max(300, 5000 - codeString.length * 50);
 
-        function typeWriter() {
-            // If this animation is outdated, stop immediately.
+        var $outputBlock = $("<pre></pre>").css({
+            position: "absolute",
+            whiteSpace: "pre-wrap",
+            fontSize: "18px",
+            margin: "0",
+            padding: "10px",
+            minHeight: "1em",
+            top: "30%", // Centered vertically in the container
+            transform: "translateY(-50%)",
+            visibility: "hidden"
+        });
+
+        container.append($outputBlock);
+
+        function createFallingCharacter(char, index) {
+            var $charSpan = $("<span></span>")
+                .text(char)
+                .css({
+                    position: "absolute",
+                    top: "-40px", // Start from the top
+                    left: `${index * 9.8 + 20}px`,
+                    fontSize: "18px",
+                    opacity: 0,
+                    transition: `top ${fallingSpeed}ms linear, opacity 500ms ease-in-out`,
+                    display: "inline-block"
+                });
+
+            container.append($charSpan);
+            setTimeout(() => {
+                $charSpan.css({
+                    top: "24%", // Move to the middle part where the final output appears
+                    opacity: 1,
+                });
+            }, 50);
+
+            setTimeout(() => {
+                $charSpan.remove();
+                var currentText = $outputBlock.text();
+                $outputBlock.css("visibility", "visible");
+                $outputBlock.text(currentText + char);
+            }, animationDuration);
+        }
+
+        function startFallingEffect() {
             if (!isAnimating || animationId !== window.currentAnimationId) return;
 
-            if (i < codeString.length) {
-                let char = codeString.charAt(i);
-                $codeBlock.append(char);
-                i++;
-                window.animationTimer = setTimeout(typeWriter, typingSpeed);
-            } else {
-                // After finishing, wait 2 seconds before deleting.
-                window.animationTimer = setTimeout(typeWriterDelete, 2000);
+            for (let i = 0; i < codeString.length; i++) {
+                setTimeout(() => {
+                    if (isAnimating && animationId === window.currentAnimationId) {
+                        createFallingCharacter(codeString.charAt(i), i);
+                    }
+                }, i * 100);
             }
         }
 
-        function typeWriterDelete() {
-            // If this animation is outdated, stop immediately.
-            if (!isAnimating || animationId !== window.currentAnimationId) return;
-
-            let text = $codeBlock.text();
-            if (text.length > 0) {
-                text = text.slice(0, -1);
-                $codeBlock.text(text);
-                window.animationTimer = setTimeout(typeWriterDelete, typingSpeed);
-            } else {
-                // Once deletion is complete, reanimate only if still the current animation.
-                if (animationId === window.currentAnimationId) {
-                    window.animationTimer = setTimeout(() => animateCode(codeString, animationId), 1000);
-                }
-            }
-        }
-
-        typeWriter();
+        startFallingEffect();
     }
 
 
