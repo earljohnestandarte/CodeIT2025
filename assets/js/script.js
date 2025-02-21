@@ -286,50 +286,48 @@ $(document).ready(function () {
         var container = $("#code-animation-container");
         container.css({ position: "relative", overflow: "hidden", height: "200px", display: "flex", alignItems: "center", justifyContent: "center" });
 
-        var animationDuration = 2000;
-        var fallingSpeed = Math.max(300, 5000 - codeString.length * 50);
+        var containerWidth = container.width();
+        var containerHeight = container.height();
+        var spacing = 12; // Gap between characters
+        var totalWidth = codeString.length * spacing;
+        var startLeft = (containerWidth - totalWidth) / 2;
 
-        var $outputBlock = $("<pre></pre>").css({
-            position: "absolute",
-            whiteSpace: "pre-wrap",
-            fontSize: "18px",
-            margin: "0",
-            padding: "10px",
-            minHeight: "1em",
-            top: "30%", // Centered vertically in the container
-            transform: "translateY(-50%)",
-            visibility: "hidden"
-        });
-
-        container.append($outputBlock);
+        let finishedCount = 0;
+        const droplets = [];
 
         function createFallingCharacter(char, index) {
-            var $charSpan = $("<span></span>")
+            var $charSpan = $("<span class='droplet'></span>")
                 .text(char)
                 .css({
                     position: "absolute",
-                    top: "-40px", // Start from the top
-                    left: `${index * 9.8 + 20}px`,
-                    fontSize: "18px",
-                    opacity: 0,
-                    transition: `top ${fallingSpeed}ms linear, opacity 500ms ease-in-out`,
+                    top: "-50px", // Start from the top
+                    left: index * spacing + "px",
+                    fontSize: "20px",
+                    opacity: 1,
                     display: "inline-block"
                 });
 
             container.append($charSpan);
-            setTimeout(() => {
-                $charSpan.css({
-                    top: "24%", // Move to the middle part where the final output appears
-                    opacity: 1,
-                });
-            }, 50);
+            droplets.push($charSpan);
 
-            setTimeout(() => {
-                $charSpan.remove();
-                var currentText = $outputBlock.text();
-                $outputBlock.css("visibility", "visible");
-                $outputBlock.text(currentText + char);
-            }, animationDuration);
+            var fallDuration = 300 + Math.random() * 1000; // Random fall duration for staggered effect
+
+            $charSpan.animate(
+                { top: containerHeight - 80 + "px" },
+                fallDuration,
+                "linear",
+                function () {
+                    finishedCount++;
+
+                    // Once all characters land, display them as output
+                    if (finishedCount === codeString.length) {
+                        setTimeout(() => {
+                            $("#code-output").text(codeString); // Ensure output is displayed
+                            droplets.forEach(d => d.remove());
+                        }, 2000);
+                    }
+                }
+            );
         }
 
         function startFallingEffect() {
@@ -346,6 +344,8 @@ $(document).ready(function () {
 
         startFallingEffect();
     }
+
+
 
 
     function showCodeFinal(codeString) {
