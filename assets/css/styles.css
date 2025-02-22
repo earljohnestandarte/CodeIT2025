@@ -1,7 +1,6 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{
+    margin: 0px;
+    padding: 0px;
 }
 
 body {
@@ -9,258 +8,245 @@ body {
     background: gray;
     color: #ffff;
     text-align: center;
-    padding: 0;
-    margin: 0;
 }
-.header {
-    position: relative;
-    top: 0;
-    z-index: 1100;
-    background-color: #161616;
-    padding: 15px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    box-shadow: 0px 2px 10px #0f0;
-    pointer-events: auto;
-}
-.header a {
-    color: #0f0;
-    text-align: center;
-    padding: 10px 15px;
-    text-decoration: none;
-    font-size: 18px;
-    line-height: 25px;
-    font-weight: bold;
-    border-radius: 5px;
-    transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
-}
-.header a:hover {
-    background-color: #0f0;
-    color: black;
-    box-shadow: 0 0 10px #0f0;
-}
-.header a.logo {
-    font-size: 25px;
-    font-weight: bold;
-}
-.header a.active {
-    background-color: #0f0;
-    color: black;
-}
-.header-right {
-    float: right;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-}
-#username {
-    color: #0f0;
-    margin: 0;
-}
-#code-container {
-    position: relative;
+
+.card{
     display: flex;
     flex-direction: column;
-    min-height: 70vh;
-    width: 92%;
-    background: rgba(0, 0, 0, 0.7);
-    box-shadow: 0px 0px 10px #0f0;
-    margin: 0 auto 20px;
-    border-radius: 5px;
-    margin-top: 50px;
+    height: 100dvh;
 }
-#code-title-container {
-    width: 95%;
-    min-height: 9vh;
+.header{
+    background-color: wheat;
+    height: 7.5%;
+}
+
+/* header grid ni -----------------------------------------------------------------------------------------------------------*/
+.header {
+    position: relative;
     display: flex;
     justify-content: space-between;
-    padding: 2%;
-    border-radius: 2px;
-}
-#code-title {
-    display: flex;
     align-items: center;
-    justify-items: center;
-    margin: 0;
-    font-size: 36px;
-    color: #ffff;
-}
-#pagination-container {
-    display: flex;
-    align-items: center;
-}
-#pagination-label {
-    text-align: start;
-    font-size: 20px;
-    color: #ffff;
-    margin-right: 7px;
-    font-weight: bold;
-}
-#pagination button.active {
-    background: #0f0;
-    color: #000;
-    box-shadow: 0 0 15px #ffff;
-}
-#pagination button {
-    background: transparent;
-    border: 1px solid #ffff;
-    color: #ffff;
-    padding: 5px 10px;
-    font-size: 20px;
-    cursor: pointer;
-    text-shadow: 0 0 2px #0f0;
-    margin: 0 5px 5px 0;
-    border-radius: 2px;
-    transition: background 0.3s ease-in-out, color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-}
-#pagination button:hover {
-    background: #0f0;
-    color: #000;
-    box-shadow: 0 0 10px #0f0;
-}
-#wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-}
-#code-animation-container {
-    position: relative;
-    width: 95%;
-    height: 46dvh;
-    max-height: 46dvh;
-    font-family: Consolas, monospace;
-    white-space: pre-wrap;
-    text-align: left;
-    color: #ffff;
-    border: 1px solid #ffff;
-    background: rgba(17, 17, 17, 0.8);
-    border-radius: 5px;
-    overflow-y: auto;
-    overflow-x: hidden; /* we can enable this if needed*/
+    background: rgb(139, 0, 0);
+    padding: 0 20px; /* Add side padding to create space inside navbar */
+    border-bottom: 1.50px solid #ffffff;
+    height: 90px; /* Set height to match footer height */
+    z-index: 1;
 }
 
-#code-animation-container::-webkit-scrollbar {
-    width: 12px;
-}
-
-#code-animation-container::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: 10px;
-}
-
-#code-animation-container::-webkit-scrollbar-thumb {
-    background: rgba(0, 255, 0, 0.8);
-    border-radius: 10px;
-}
-
-#code-animation-container::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 255, 0, 1);
-}
-
-#code-animation-container {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 255, 0, 0.8) rgba(0, 0, 0, 0.5);
-}
-
-
-.word, pre{
-    position: absolute;
-    font-size: 24px;
-    opacity: 100%;
-    left: 10px;
-    text-indent: 0;
-    color: #fff;
-    font-weight: bold;
-    position: relative; /* Or use absolute if needed */
-    z-index: 10;
-}
-
-#answer-box {
-    width: 100%;
-    display: flex;
-    padding: 2% 0 2% 2%;
-    border-radius: 5px;
-}
-
-#answer-box textarea {
-    width: 75%;
-    height: 80px;
-    font-size: 20PX;
-    background: #000;
-    border: 1px solid #fff;
-    color: #fff;
-    border-radius: 5px;
-    padding: 10px;
-    margin-right: 10px;
-    margin-left: 5px;
-}
-
-#user-answer{
-
-    text-shadow: none;
-}
-
-#answer-box button {
-    width: 17.5%;
-    background: transparent;
-    border: 1px solid #fff;
-    color: #fff;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 5px;
-    float: right;
-}
-
-#answer-box button:hover {
-    background: #0f0;
-    color: #000;
-    box-shadow: 0 0 10px #0f0;
-}
-
-#navigation {
-    margin-top: 20px;
-
-}
-#navigation button {
-    background: transparent;
-    border: 1px solid #0f0;
-    color: #0f0;
-    padding: 10px 20px;
-    font-size: 16px;
-    margin: 0 10px;
-    cursor: pointer;
-    text-shadow: 0 0 5px #0f0;
-}
-#navigation button:hover {
-    background: #0f0;
-    color: #000;
-    box-shadow: 0 0 10px #0f0;
-}
 #matrix-canvas {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: -1;
+    z-index: -1;  /* Ensure the Matrix effect is behind the content */
     background: black;
     border-radius: 5px;
 }
-#form-ui {
-    position: fixed;
-    top: 0;
-    left: 0;
+
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    height: 50px;
+    margin-right: 15px;
+    transition: transform 0.3s ease-in-out;
+}
+
+.logo:hover {
+    transform: rotate(360deg); /* Add a rotating animation to the logo */
+}
+
+.company-name {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 28px; /* Increase size to match timer */
+    font-weight: bold;
+    color: #fffbec;
+    animation: flicker-light 2s infinite alternate-reverse;
+}
+
+
+.user-logout-container {
+    display: flex;
+    align-items: center;
+    gap: 40px; /* Added gap between user/logout and timer */
+}
+
+
+
+
+
+.matrix-timer {
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 0 10px #ffffff, 0 0 20px #ffffff;
+    padding: 20px 30px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    font-size: 20px; /* Smaller timer size */
+    padding: 10px 20px; /* Reduced padding */
+    border: 2px solid #ffffff;
+}
+
+
+
+.matrix-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0a0a0a;
+    padding: 0 20px; /* Add side padding to create space inside navbar */
+    border-bottom: .50px solid #00ff00;
+    height: 90px; /* Set height to match footer height */
+    animation: navbar-glow 4s ease-in-out infinite alternate;
+
+}
+
+.user-logout {
+    font-size: 20px; /* Smaller text size */
+    font-weight: bold;
+    color: #00FF00;
+    display: flex;
+    align-items: center;
+}
+
+
+
+.logo {
+    height: 60px; /* Increased logo size */
+    width: 60px; /* Adjust width for square shape */
+    transition: transform 0.3s ease, filter 0.3s ease; /* Smooth transition for hover effect */
+}
+
+.matrix-navbar > * {
+    padding: 10px 4.5%; /* Adds padding to the individual navbar content (logo and timer) */
+}
+
+.dropdown {
+    display: none;
+    background-color: #333;
+    position: absolute;
+    height: 100%;
+    top: 100%; /* Places it directly under the username */
+    left: 1px; /* Align it under the username */
+    border: 1px solid #ffffff;
+    border-radius: 8px; /* Rounded corners */
+    padding: 10px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); /* Subtle green glow shadow */
+    z-index: 1000;
+    opacity: 0; /* Start hidden */
+    transition: opacity 0.3s ease-in-out; /* Smooth fade-in effect */
+}
+
+/* Hover effect for the signout button */
+.dropdown button {
+    background-color: transparent;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    text-align: left;
     width: 100%;
+    transition: background-color 0.3s ease;
+}
+
+/* Hover effect for the button */
+.dropdown button:hover {
+    background-color: rgb(139, 0, 0);
+}
+
+
+/* Left section of the navbar (logo + company name) */
+.nav-left {
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    height: 60px;
+    width: 60px;
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+
+/* Right section of the navbar (username, dropdown, timer) */
+.user-logout-container {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    position: relative; /* Ensure dropdown is positioned relative to this container */
+}
+
+/* Base style for the username */
+.user-name {
+    font-size: 18px;
+    color: #ffffff;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 10px 15px; /* Add padding for the box effect */
+    border: 2px solid transparent; /* Border will be revealed on hover */
+    border-radius: 5px; /* Rounded corners for the box */
+    transition: all 0.3s ease-in-out;/* Smooth transition for hover effect */
+}
+
+/* Hover effect for username */
+.user-name:hover {
+    background-color: rgba(0, 255, 0, 0.1); /* Slight green background */
+    border: 2px solid rgb(255, 255, 255); /* Green border on hover */
+    box-shadow: 0 0 20px 5px rgb(214, 2, 2); /* Neon glow effect */
+    color: #ffffff;//* Change text color on hover */
+}
+
+/* Focus effect for better accessibility */
+.user-name:focus {
+    outline: none; /* Remove default outline */
+    border: 2px solid #00ff00; /* Green border */
+    box-shadow: 0 0 15px 5px rgba(0, 255, 0, 0.7); /* Neon glow */
+    background-color: rgba(0, 255, 0, 0.1); /* Background change */
+}
+
+
+
+
+
+@keyframes flicker {
+    0% { opacity: 1; text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00; }
+    50% { opacity: 0.8; text-shadow: 0 0 15px #00ff00, 0 0 30px #00ff00; }
+    100% { opacity: 1; text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00; }
+}
+
+@keyframes navbar-glow {
+    0% {
+        opacity: 1;
+        border-bottom: 3px solid #00ff00; /* Slightly lighter green */
+        box-shadow: 0 0 30px #00FF00;
+    }
+    50% {
+        opacity: 0.7;
+        border-bottom: 3px solid #00ff00; /* Slightly lighter green */
+        box-shadow: 0 0 30px #00ff00;
+    }
+    100% {
+        opacity: 1;
+        border-bottom: 3px solid #00ff00; /* Slightly lighter green */
+        box-shadow: 0 0 30px #00ff00;
+    }
+}
+/* Matrix header ni ------------------------------------------------------------------------------------------------*/
+
+/* Login Form UI Start --------------------------------------------------------------------------------------------*/
+#form-ui {
+    flex-grow: 1;
     height: 100%;
     background: rgba(0, 0, 0, 0.7);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 1000;
-    margin-top: 40px;
 }
 body.modal-open {
     overflow: hidden;
@@ -276,17 +262,17 @@ body.modal-open {
     border-radius: 10px;
 }
 #form-body {
-    position: absolute;
+    position: relative;
     top: 50%;
-    right: 25px;
-    left: 25px;
     width: 230px;
     margin: -156px auto 0 auto;
 }
 #form-container {
     background: #161616;
     padding: 25px;
-    width: 320px;
+    min-width: 320px;
+    width: 25%;
+    height: 50%;
     outline: 1px solid #2b9962;
     border-radius: 10px;
     text-align: center;
@@ -326,6 +312,7 @@ body.modal-open {
     margin-bottom: 15px;
 }
 .form-inp input {
+    background-color: yellow;
     width: 100%;
     background: none;
     font-size: 13.4px;
@@ -400,6 +387,14 @@ body.modal-open {
     text-align: left;
     margin-top: 1rem;
 }
+
+/* Login Form UI end--------------------------------------------------------------------------------------------*/
+.body{
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 .page-wrapper {
     display: flex;
     align-items: center;
@@ -407,11 +402,10 @@ body.modal-open {
     flex-direction: column;
 }
 
-/* Level buttons styled similar to pagination buttons */
 #level {
     display: flex;
+    width: 100%;
     padding: 0;
-    margin: 10px;
 }
 #level button {
     background: transparent;
@@ -425,90 +419,31 @@ body.modal-open {
     border-radius: 2px;
     transition: background 0.3s ease-in-out, color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
 }
-#level button:hover {
-    background: #0f0;
-    color: #000;
-    box-shadow: 0 0 10px #0f0;
-}
+
 #level button.active-category {
+    width: 100%;
     background: #0f0;
     color: #000;
     box-shadow: 0 0 15px #ffff;
     border-color: #ffff;
 }
 
-.footer {
-    background-color: #2e2e2e; /* Dark background */
-    color: #fff; /* White text */
-    padding: 20px;
+/* Footer UI Start --------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+.footer{
+    width: 100%;
+    height: 7.5%;
+    color: #fff;
     text-align: center;
     font-size: 16px;
-    position: relative;
-    bottom: 0;
-    width: 100%;
-    opacity: 0.8;
     box-shadow: 0px -2px 5px rgba(0, 255, 0, 0.3); /* Green shadow */
-}
-
-.footer .logo {
-    width: 40px; /* Set the width for all logos */
-    height: 40px; /* Keep the logos square */
-    margin: 0 10px;
-    vertical-align: middle; /* Align images with text */
-}
-
-/* Hover effect on logos */
-.footer .logo:hover {
-    filter: brightness(1.5); /* Slightly brighten logos on hover */
-    cursor: pointer;
-}
-
-.footer {
-    background-color: #2e2e2e; /* Dark background */
-    color: #fff; /* White text */
-    padding: 20px;
-    text-align: center;
-    font-size: 16px;
-    position: relative;
-    bottom: 0;
-    width: 100%;
-    opacity: 0.8;
-    box-shadow: 0px -2px 5px rgba(0, 255, 0, 0.3); /* Green shadow */
-}
-
-.footer .logo {
-    width: 40px; /* Set the width for all logos */
-    height: 40px; /* Ensure logos are square */
-    object-fit: contain; /* Maintain aspect ratio while fitting the image */
-    margin: 0 10px;
-    vertical-align: middle; /* Align images with text */
-}
-
-/* Hover effect on logos */
-.footer .logo:hover {
-    filter: brightness(1.5); /* Slightly brighten logos on hover */
-    cursor: pointer;
-}
-
-.footer {
     background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.9)); /* Gradient background */
-    color: #ffffff; /* White text */
-    padding: 20px;
-    text-align: center;
-    font-size: 16px;
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    opacity: 0.9; /* Slight transparency */
-    box-shadow: 0px -4px 15px rgba(0, 255, 0, 0.5); /* Green glow shadow */
-    z-index: 1100; /* Ensure it stays on top of other content */
 }
 
 .footer .logo {
     width: 50px; /* Slightly larger logos */
     height: 50px;
     object-fit: contain;
-    margin: 0 15px;
+    margin: 0 px; /* Reduced margin between logos */
     vertical-align: middle;
     transition: transform 0.3s ease-in-out; /* Add smooth transition for scaling */
 }
@@ -516,17 +451,17 @@ body.modal-open {
 /* Hover effect on logos */
 .footer .logo:hover {
     transform: scale(1.2); /* Slightly enlarge logos */
-    filter: brightness(1.4); /* Brighten logos on hover */
+    filter: brightness(1.5); /* Slightly brighten logos on hover */
     cursor: pointer;
 }
 
 /* Text styling */
 .footer p {
+    opacity: 1;
     font-size: 18px;
     font-weight: bold;
     letter-spacing: 1px;
     margin: 0;
-    text-shadow: 0 0 8px rgba(0, 255, 0, 0.5), 0 0 15px rgba(0, 255, 0, 0.7); /* Green glowing text */
 }
 
 .footer a {
@@ -546,17 +481,251 @@ body.modal-open {
     height: 70px; /* Keep it square */
 }
 
-.footer .logo {
-    width: 50px; /* Default size for logos */
-    height: 50px;
-    object-fit: contain;
-    margin: 0 px; /* Reduced margin between logos */
-    vertical-align: middle;
-    transition: transform 0.3s ease-in-out; /* Smooth transition for scaling */
+/* Footer UI End --------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+
+
+#code-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 90%;
+    width: 85%;
+    background: rgba(0, 0, 0, 0.7);
+    box-shadow: 0px 0px 10px #0f0;
+    border-radius: 5px;
+    padding: 1% 2% 1% 2%;
 }
 
-/* Increase size of second logo */
-.footer .logo:nth-of-type(2) {
-    width: 70px; /* Increased size for second logo */
-    height: 70px;
+#code-title-container{
+    width: 100%;
+    min-height: 9vh;
+    display: flex;
+    justify-content: space-between;
+    border-radius: 2px;
+    padding-top: 1%;
+}
+
+#code-title {
+    display: flex;
+    align-items: center;
+    justify-items: center;
+    margin: 0;
+    font-size: 36 px;
+    color: #ffff;
+    /*text-shadow: 0 0 2px #0f0;*/
+}
+
+#pagination-container{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+#pagination-label {
+    text-align: start;
+    font-size: 20px;
+    color: #ffff;
+    margin-right: 7px;
+    font-weight: bold;
+}
+
+#pagination button.active {
+    background: #0f0;
+    color: #000;
+    box-shadow: 0 0 15px #ffff;
+}
+
+
+#pagination button {
+    background: transparent;
+    border: 1px solid #ffff;
+    color: #ffff;
+    padding: 5px 10px;
+    font-size: 20px;
+    cursor: pointer;
+    text-shadow: 0 0 2px #0f0;
+    margin: 0 5px 5px 0;
+    border-radius: 2px;
+}
+
+
+#pagination button:hover {
+    background: #0f0;
+    color: #000;
+    box-shadow: 0 0 10px #0f0;
+}
+
+#wrapper{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+#code-animation-container {
+    position: relative;
+    width: 100%;
+    min-height: 52dvh;
+    max-height: 52dvh;
+    font-family: Consolas, monospace;
+    white-space: pre-wrap;
+    color: #ffff;
+    border: 1px solid #ffff;
+    background: rgba(17, 17, 17, 0.8);
+    border-radius: 5px;
+    overflow-y: auto;
+    overflow-x: hidden; /* we can enable this if needed*/
+}
+
+#code-animation-container::-webkit-scrollbar {
+    width: 12px;
+}
+
+#code-animation-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+}
+
+#code-animation-container::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 0, 0.8);
+    border-radius: 10px;
+}
+
+#code-animation-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 255, 0, 1);
+}
+
+#code-animation-container {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 0, 0.8) rgba(0, 0, 0, 0.5);
+}
+
+.word, pre{
+    position: absolute;
+    font-size: 24px;
+    opacity: 100%;
+    left: 10px;
+    text-indent: 0;
+    color: #fff;
+    font-weight: bold;
+    position: relative; /* Or use absolute if needed */
+    z-index: 10;
+}
+
+#answer-box {
+    padding-top: 1.7%;
+    display: flex;
+    justify-content: space-between;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    border-radius: 5px;
+}
+
+#answer-box textarea::placeholder {
+
+}
+#answer-box textarea {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    width: 85%;
+    height: 95px;
+    font-size: 20px;
+    background: #000;
+    border: 1px solid #fff;
+    color: #fff;
+    border-radius: 5px;
+    margin-right: 10px;
+    resize: none;
+}
+
+#user-answer{
+    text-shadow: none;
+}
+
+#answer-box button {
+    width: 15%;
+    background: transparent;
+    border: 1px solid #fff;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+    float: right;
+}
+
+#answer-box button:hover {
+    background: #0f0;
+    color: #000;
+    box-shadow: 0 0 10px #0f0;
+}
+
+#navigation {
+    margin-top: 20px;
+}
+
+#navigation button {
+    background: transparent;
+    border: 1px solid #0f0;
+    color: #0f0;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 0 10px;
+    cursor: pointer;
+    text-shadow: 0 0 5px #0f0;
+}
+
+#navigation button:hover {
+    background: #0f0;
+    color: #000;
+    box-shadow: 0 0 10px #0f0;
+}
+
+#matrix-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;  /* Ensure the Matrix effect is behind the content */
+    background: black;
+    border-radius: 5px;
+}
+
+/* Refreshing Issues Solution CSS */
+.hidden {
+    opacity: 0; /* Start with opacity 0 for fade effect */
+    transition: opacity 0.5s ease; /* Smooth transition for opacity */
+}
+
+.visible {
+    opacity: 1; /* Fully visible */
+}
+
+/* Basic styles for the form body */
+
+
+@keyframes animationNi {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(0.6); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#form-body {
+    /*
+    width: 300px;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+    */
+    animation: animationNi 2s ease; /* Animation for entrance */
+}
+
+#welcome-lines {
+    animation: animationNi 2s ease; /* Animation for entrance with delay */
+}
+
+#input-area, #submit-button-cvr, #forgot-pass {
+    animation: animationNi 2s ease; /* Animation for entrance with delay */
 }

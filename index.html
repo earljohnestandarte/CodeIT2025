@@ -3,85 +3,120 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Animated Java Code Snippets</title>
+    <title>Experiment</title>
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css">
+    <!-- Bruh, ambut onsaog padako -->
+    <link rel="icon" href="assets/images/fu_logo_revise%20small.avif" type="image/x-icon" sizes="16x16 32x32" type="image/png">
+
+    <!-- Ooopssssss-->
+    <style>
+
+    </style>
 </head>
 
 <body>
 
-<header>
-    <div class="header">
-        <a href="#default" class="logo">Expo Placeholder</a>
-        <div class="header-right">
-            <a class="active" id="log-btn">Log Out</a>
-            <h1 id="username"></h1>
-        </div>
-    </div>
-</header>
-<div id="form-ui">
-    <div id="form-container"> <!-- Wrap everything inside this -->
-        <form action="" method="post" id="form">
-            <div id="form-body">
-                <div id="welcome-lines">
-                    <div id="welcome-line-1">CodeIT2025</div>
-                    <div id="welcome-line-2"><h2>Log In</h2></div>
-                </div>
-                <div id="incorrect-credentials"></div>
-                <div id="input-area">
-                    <div class="form-inp">
-                        <input placeholder="Username" type="text" id="usernameInput">
-                    </div>
-                    <div class="form-inp">
-                        <input placeholder="Password" type="password" id="passwordInput">
-                    </div>
-                </div>
-                <div id="submit-button-cvr">
-                    <button id="log-in" type="submit">Login</button>
-                </div>
-                <div id="forgot-pass">
-                    <a>Forgot password?</a>
-                </div>
-                <div id="bar"></div>
+<div id="loading">Loading...</div>
+<div id="content" class="hidden">
+    <div class="card">
+        <div class="header">
+            <div class="nav-left">
+                <img src="assets/images/fu_logo_revise%20small.avif" alt="Logo" class="logo">
+                <h1 class="company-name">EXPO2025</h1>
             </div>
-        </form>
-    </div>
-</div>
 
-<div id="code-container">
-
-    <div id="code-title-container">
-        <h1 id="code-title"></h1>
-        <!-- Pagination container now includes a label -->
-        <div class="page-wrapper">
-            <div id="level">
-                <button class="category-button" data-category="easy">Easy</button>
-                <button class="category-button" data-category="intermediate">Intermediate</button>
-                <button class="category-button" data-category="hard">Hard</button>
-            </div>
-            <div id="pagination-container">
-                <span id="pagination-label">Problems:</span>
-                <div id="pagination"></div>
+            <div class="user-logout-container">
+                <div class="user-name" >John Doe</div>
+                <div class="dropdown" id="dropdown">
+                    <button class="signout-btn">Sign Out</button>
+                </div>
+                <div id="timer" class="matrix-timer">00:00</div>
             </div>
         </div>
-    </div>
+        <div class="body">
 
-    <div id="wrapper">
-        <div id="code-animation-container"></div>
-    </div>
+            <!-- Form ni ---------------------------------------------------------------------------------------------------- -->
+            <div id="form-ui">
+                <div id="form-container"> <!-- Wrap everything inside this -->
+                    <form action="" method="post" id="form">
+                        <div id="form-body">
+                            <div id="welcome-lines">
+                                <div id="welcome-line-1">CodeIT2025</div>
+                                <div id="welcome-line-2"><h2>Log In</h2></div>
+                            </div>
+                            <div id="incorrect-credentials"></div>
+                            <div id="input-area">
+                                <div class="form-inp">
+                                    <input placeholder="Username" type="text" id="usernameInput">
+                                </div>
+                                <div class="form-inp">
+                                    <input placeholder="Password" type="password" id="passwordInput">
+                                </div>
+                            </div>
+                            <div id="submit-button-cvr">
+                                <button id="log-in" type="submit">Login</button>
+                            </div>
+                            <div id="forgot-pass">
+                                <a>Forgot password?</a>
+                            </div>
+                            <div id="bar"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
-    <div id="answer-box">
-        <textarea id="user-answer" placeholder="Your Answer"></textarea>
-        <button id="submit-answer">Submit Answer</button>
-    </div>
 
+            <!-- -------------------------------------------------------------------------------------------------------- -->
+            <div id="code-container">
+                <div id="code-title-container">
+                    <h1 id="code-title"></h1>
+                    <!-- Pagination container now includes a label -->
+
+
+
+                    <div class="page-wrapper">
+                        <div id="level">
+                            <button class="category-button" data-category="easy">Easy</button>
+                            <button class="category-button" data-category="intermediate">Intermediate</button>
+                            <button class="category-button" data-category="hard">Advance</button>
+                        </div>
+
+
+                        <div id="pagination-container">
+                            <span id="pagination-label">Problems:</span>
+                            <div id="pagination"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Container for the animated code lines -->
+                <div id="wrapper">
+                    <div id="code-animation-container"></div>
+                </div>
+
+                <!-- Answer Box -->
+                <div id="answer-box">
+                    <textarea id="user-answer" placeholder="Your Answer"></textarea>
+                    <button id="submit-answer">Submit Answer</button>
+                </div>
+
+            </div>
+            <!-- -------------------------------------------------------------------------------------------------------- -->
+        </div>
+        <div class="footer">
+            <p>Powered by <img class="logo" src="https://assets.onecompiler.app/439n92rxz/439n8vc49/Untitled_design__2_-removebg-preview.png" alt="Logo 1"> <img class="logo" id="ecsl" src="https://assets.onecompiler.app/439n92rxz/439n8vc49/ecsl_logo-removebg-preview.png" alt="Logo 2"> &copy; 2025. All rights reserved.</p>
+        </div>
+    </div>
 </div>
-<div class="footer">
-    <p>Powered by <img class="logo" src="assets/images/ccs_logo.png" alt="Logo 1"> <img class="logo" id="ecsl" src="assets/images/ecsl_logo.png" alt="Logo 2"> &copy; 2025. All rights reserved.</p>
-</div>
 
+<script src="script.js"></script> <!-- Link to JavaScript file -->
+<!-- jQuery Library -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- External JavaScript file -->
 <script src="assets/js/script.js"></script>
-
+<!--Matrix Effect-->
+<script src="assets/js/matrix.js"></script>
 </body>
+
 </html>
