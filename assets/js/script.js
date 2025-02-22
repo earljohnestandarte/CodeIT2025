@@ -6,6 +6,7 @@ $(document).ready(function(){
     const formContainer = $('#form-container');
     const codeContainer = $('#code-container');
     const usernameDisplay = $('#user-name');
+    const parser = new DOMParser();
 
     //Static credentials for logging in
     let users = [
@@ -47,91 +48,9 @@ $(document).ready(function(){
     // Global variable to track current category ("easy", "intermediate", "hard")
     let currentCategory = "easy";
 
-    let codeSnippets = {
-        easy: [
-            {
-
-                title: "Binary Addition",
-                code: `     10101100 + 01010110`
-                ,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-
-                title: "Binary Addition",
-                code: `     11110000 + 00001111`,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-                title: "Binary Addition",
-                code: `     10000001 + 01111111 `,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-                title: "Binary Subtraction",
-                code: `     11001001 - 01000101 `,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-                title: "Binary Subtraction",
-                code: `     10110111 - 01101100 `,
-                submitted: false,
-                userAnswer: ""
-            }
-        ],
-        intermediate: [
-            {
-                title: "Binary to Decimal Conversion",
-                code: `     Convert the binary number 
-                                .
-                                 .
-                                  . 
-                                .
-                               .
-                              .
-                               .
-                                .
-                                 .
-                                  .
-                                    1011 to decimal value. `,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-
-                title: "Decimal to Binary Conversion",
-                code: `     What is the binary representation of the decimal number 18? `,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-                title: "Binary Addition",
-                code: `     What is the sum of 1010 and 0110 in binary?`,
-                submitted: false,
-                userAnswer: ""
-            },
-            {
-                title: "Counting in Binary",
-                code: `     What comes after 111 in binary?`,
-                submitted: false,
-                userAnswer: ""
-            },
-            { title: "To be announced", code: "naur?", submitted: false }
-        ],
-
-        hard: [
-            {
-                title: "Even or Odd in Binary",
-                code: `      Which of the following binary numbers represents an odd decimal number?`,
-                submitted: false,
-                userAnswer: ""
-            }
-        ]
-    };
+    // Question data variables
+    let questionsData = []; // Store all questions
+    let categories = { easy: [], intermediate: [], hard: [] };
 
     function toggleDropdown(show) {
         const dropdown = document.getElementById('dropdown'); // Define dropdown
@@ -205,6 +124,12 @@ $(document).ready(function(){
         }
     });
 
+    //timer initializer
+    if (performance.navigation.type == performance.navigation.TYPE_RELOAD && storedUserID != null ) {
+        $("#timer").show();
+        console.log("test sa timer")
+    }
+
     $('#log-in').on('click', function (event) {
         event.preventDefault();
         let username = $('#usernameInput').val().trim();
@@ -268,42 +193,36 @@ $(document).ready(function(){
         return 0;
     }
 
-    function updateCode() {
-        // Cancel any pending animation timer.
+    function updateCode(snippet) {
+        // Cancel any pending animation timer
         if (window.animationTimer) {
             clearTimeout(window.animationTimer);
             window.animationTimer = null;
         }
 
-        // Increment a global animation ID.
+        // Increment a global animation ID
         window.currentAnimationId = (window.currentAnimationId || 0) + 1;
         const animationId = window.currentAnimationId;
 
-        // Stop and clear any ongoing jQuery animations.
+        // Stop and clear any ongoing jQuery animations
         $("#code-animation-container").stop(true, true).empty();
 
-        let category = getCategory(currentIndex + 1);
-        currentCategory = category; // update global category
-        let snippet = codeSnippets[category][getCategoryIndex(currentIndex + 1)];
-
         $("#code-title").text(snippet.title);
-        $("#page-indicator").text("Page " + (getCategoryIndex(currentIndex + 1) + 1) + " of " + codeSnippets[category].length);
 
         if (snippet.submitted) {
             showCodeFinal(snippet.code);
             $("#answer-box").hide();
             $("#submitted-message").text("Answer submitted successfully!").show();
         } else {
-            // Pass the animationId to animateCode so that outdated animations can cancel themselves.
             animateCode(snippet.code, animationId);
             $("#user-answer").val("");
             $("#answer-box").show();
             $("#submitted-message").hide();
         }
 
-        // Update navigation buttons.
-        $("#prev").attr("disabled", getCategoryIndex(currentIndex + 1) === 0);
-        $("#next").attr("disabled", getCategoryIndex(currentIndex + 1) === codeSnippets[category].length - 1);
+        // Update navigation buttons
+        $("#prev").attr("disabled", currentIndex === 0);
+        $("#next").attr("disabled", currentIndex === 9);
 
         generatePagination();
     }
@@ -317,16 +236,31 @@ $(document).ready(function(){
             position: "relative",
             overflow: "hidden",
             height: "45dvh",
+            width: "100%", // Ensure container respects available space
             display: "flex",
             alignItems: "center",
-            justifyContent: "center"
+            justifyContent: "center",
+            flexDirection: "column",
+            whiteSpace: "pre-wrap", // Preserve spacing & allow wrapping
         });
 
-        var containerWidth = container.width();
-        var containerHeight = container.height();
-        var spacing = 12; // Gap between characters
-        var totalWidth = codeString.length * spacing;
-        var startLeft = (containerWidth - totalWidth) / 2;
+        const containerWidth = container.width();
+        const containerHeight = container.height();
+        const spacingX = 12; // Horizontal gap between characters
+        const spacingY = 24; // Vertical gap between lines
+
+        // Dynamically calculate max characters per line based on container width
+        const maxCharsPerLine = Math.floor(containerWidth / spacingX);
+
+        // Split code into lines, ensuring long lines wrap correctly
+        let wrappedLines = [];
+        codeString.split("\n").forEach((line) => {
+            while (line.length > maxCharsPerLine) {
+                wrappedLines.push(line.substring(0, maxCharsPerLine));
+                line = line.substring(maxCharsPerLine);
+            }
+            wrappedLines.push(line);
+        });
 
         function startAnimationLoop() {
             if (!isAnimating || animationId !== window.currentAnimationId) return;
@@ -334,16 +268,19 @@ $(document).ready(function(){
             let finishedCount = 0;
             const droplets = [];
 
-            function createFallingCharacter(char, index) {
+            function createFallingCharacter(char, row, col) {
                 var $charSpan = $("<span class='droplet'></span>")
                     .text(char)
                     .css({
                         position: "absolute",
                         top: "-50px",
-                        left: index * spacing + "px",
+                        left: col * spacingX + "px",
                         fontSize: "20px",
                         opacity: 1,
-                        display: "inline-block"
+                        display: "inline-block",
+                        marginTop: "10px",
+                        marginLeft: "10px",
+                        marginRight: "10px",
                     });
 
                 container.append($charSpan);
@@ -352,13 +289,13 @@ $(document).ready(function(){
                 var fallDuration = 300 + Math.random() * 1000;
 
                 $charSpan.animate(
-                    { top: containerHeight - 80 + "px" },
+                    { top: row * spacingY + "px" },
                     fallDuration,
                     "linear",
                     function () {
                         finishedCount++;
 
-                        if (finishedCount === codeString.length) {
+                        if (finishedCount === codeString.replace(/\n/g, "").length) {
                             setTimeout(() => {
                                 $("#code-output").text(codeString);
                                 droplets.forEach((d, idx) => {
@@ -371,7 +308,7 @@ $(document).ready(function(){
                                                 d.remove();
                                             }
                                         );
-                                    }, idx * 100);
+                                    }, idx * 50);
                                 });
 
                                 setTimeout(startAnimationLoop, 2500); // Restart after fade-out
@@ -381,17 +318,23 @@ $(document).ready(function(){
                 );
             }
 
-            for (let i = 0; i < codeString.length; i++) {
-                setTimeout(() => {
-                    if (isAnimating && animationId === window.currentAnimationId) {
-                        createFallingCharacter(codeString.charAt(i), i);
-                    }
-                }, i * 100);
+            let charIndex = 0;
+            for (let row = 0; row < wrappedLines.length; row++) {
+                for (let col = 0; col < wrappedLines[row].length; col++) {
+                    let char = wrappedLines[row][col];
+                    setTimeout(() => {
+                        if (isAnimating && animationId === window.currentAnimationId) {
+                            createFallingCharacter(char, row, col);
+                        }
+                    }, charIndex * 100);
+                    charIndex++;
+                }
             }
         }
 
         startAnimationLoop();
     }
+
 
 
 
@@ -423,58 +366,167 @@ $(document).ready(function(){
 
         currentCategory = $(this).data("category");
         if (currentCategory === "easy") currentIndex = 0;
-        else if (currentCategory === "intermediate") currentIndex = codeSnippets.easy.length;
-        else currentIndex = codeSnippets.easy.length + codeSnippets.intermediate.length;
+        else if (currentCategory === "intermediate") currentIndex = categories.easy.length;
+        else currentIndex = categories.easy.length + categories.intermediate.length;
         generatePagination();
         updateCode();
     });
 
+
+    function fetchAllQuestions() {
+        let apiURL = 'https://fuel.foundationu.com/webservice/rest/server.php';
+
+        $.ajax({
+            type: "GET",
+            url: apiURL,
+            data: {
+                wstoken: '5b3c1a16fec330732154c4e449bf3c24',
+                wsfunction: 'mod_quiz_get_attempt_data',
+                moodlewsrestformat: 'json',
+                attemptid: 161489,
+                page: 0
+            },
+            success: function(response) {
+                if (response && response.questions) {
+                    questionsData = response.questions;
+                    categorizeQuestions();
+                    generatePagination();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching questions: ", error);
+            }
+        });
+    }
+
+// Function to categorize questions dynamically based on keywords
+    function categorizeQuestions() {
+        categories = { easy: [], intermediate: [], hard: [] }; // Reset categories
+
+        questionsData.forEach((question, index) => {
+            let htmlContent = question.html;
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlContent, 'text/html');
+
+            const questionText = doc.body.textContent.toLowerCase(); // Extract text content
+
+            // Assign category based on keywords
+            if (questionText.includes("easy") || questionText.includes("beginner")) {
+                categories.easy.push(index);
+            } else if (questionText.includes("intermediate") || questionText.includes("moderate")) {
+                categories.intermediate.push(index);
+            } else {
+                categories.hard.push(index);
+            }
+        });
+
+        console.log("Categorized Questions: ", categories);
+    }
+
+// Function to generate pagination dynamically
     function generatePagination() {
         $("#level button").removeClass("active-category");
-
-        if (currentCategory !== "intermediate" && currentCategory !== "hard") {
-            currentCategory = "easy";
-        }
-
         $("#level button[data-category='" + currentCategory + "']").addClass("active-category");
         $("#pagination").empty();
-        let start, end;
 
-        if (currentCategory === "easy") {
-            start = 1; end = 5;
-        } else if (currentCategory === "intermediate") {
-            start = 6; end = 9;
-        } else {
-            start = 10; end = 10;
+        let questionIndexes = categories[currentCategory] || [];
+
+        if (questionIndexes.length === 0) {
+            $("#pagination").append("<p>No questions available in this category.</p>");
+            return;
         }
 
-        for (var i = start; i <= end; i++) {
-            var pageButton = $("<button>" + i + "</button>");
+        questionIndexes.forEach((index, i) => {
+            let pageNumber = index + 1; // Ensure index consistency across categories
+            let pageButton = $("<button>" + pageNumber + "</button>");
 
-            // Only apply .active if a page has been clicked
-            if (i === activePage) {
-                pageButton.addClass("active");
+            if (pageNumber === activePage) {
+                pageButton.addClass("active"); // Ensure correct active class
             }
 
             pageButton.click(function () {
-                $("#pagination button").removeClass("active"); // Remove .active from all buttons
-                $(this).addClass("active"); // Add .active to clicked button
+                $("#pagination button").removeClass("active");
+                $(this).addClass("active");
 
-                activePage = parseInt($(this).text()); // Store the active page
-                currentIndex = activePage - 1;
-                updateCode();
+                activePage = pageNumber; // Set activePage correctly
+                fetchQuestions(index);
             });
 
             $("#pagination").append(pageButton);
-        }
+        });
     }
 
-    updateCode();
 
-    if (performance.navigation.type == performance.navigation.TYPE_RELOAD && storedUserID != null ) {
-        $("#timer").show();
-        console.log("test sa timer")
+// Call fetchAllQuestions to initialize
+    fetchAllQuestions();
+
+
+
+    function fetchQuestions(index) {
+        let apiURL = 'https://fuel.foundationu.com/webservice/rest/server.php';
+
+        $.ajax({
+            type: "GET",
+            url: apiURL,
+            data: {
+                wstoken: '5b3c1a16fec330732154c4e449bf3c24',
+                wsfunction: 'mod_quiz_get_attempt_data',
+                moodlewsrestformat: 'json',
+                attemptid: 161489,
+                page: 0
+            },
+            success: function(response) {
+                if (response && response.questions && response.questions.length > 0) {
+                    let htmlContent = response.questions[index].html; // Get the question HTML
+
+                    // Parse HTML string
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(htmlContent, 'text/html');
+
+                    // Extract the question title (first <p> inside .formulation)
+                    const titleElement = doc.querySelector(".formulation p span");
+                    const title = titleElement ? titleElement.textContent.trim() : `Question ${index + 1}`;
+
+                    // Extract question description (all <p> inside .formulation, excluding the first one)
+                    const descriptionElements = doc.querySelectorAll(".formulation p");
+                    let description = "";
+                    descriptionElements.forEach((p, i) => {
+                        if (i !== 0) { // Skip title
+                            description += p.textContent.trim() + "\n";
+                        }
+                    });
+
+                    // Extract examples table
+                    const examplesTable = doc.querySelector(".coderunnerexamples");
+                    let examples = "";
+                    if (examplesTable) {
+                        const rows = examplesTable.querySelectorAll("tbody tr");
+                        rows.forEach(row => {
+                            const input = row.querySelector("td:nth-child(1) pre")?.textContent.trim();
+                            const output = row.querySelector("td:nth-child(2) pre")?.textContent.trim();
+                            examples += `Input: ${input}\nOutput: ${output}\n\n`;
+                        });
+                    }
+
+                    // Combine extracted data
+                    const questionText = `${title}\n\n${description.trim()}\n\n${examples.trim()}`;
+
+                    console.log("Fetched Question:", questionText);
+
+                    // Update UI with extracted question
+                    updateCode({ title: title, code: questionText, submitted: false });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching questions: ", error);
+            }
+        });
     }
+
+
+
+// Call the function to fetch and animate the question
+
 });
 
 //Refreshing Issue Solution - Please do not alter or remove
